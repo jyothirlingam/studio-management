@@ -1,0 +1,1715 @@
+<!DOCTYPE html>
+<html lang="te">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AV Studio Pro Manager</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&family=Inter:wght@300;400;600&display=swap"
+    rel="stylesheet">
+
+  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+  <style>
+    :root {
+      --primary: #4e54c8;
+      --secondary: #8f94fb;
+      --success: #27ae60;
+      --danger: #e74c3c;
+      --dark: #2c3e50;
+      --light: #f8f9fa;
+    }
+
+    body.dark-mode {
+      --bg: #121212;
+      --card: #1e1e1e;
+      --dark: #e0e0e0;
+      /* ఇక్కడ వైట్ కలర్ యాడ్ చేశాను */
+      --light: #121212;
+      /* ఇక్కడ బ్లాక్ కలర్ యాడ్ చేశాను */
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      background: var(--light);
+      color: var(--dark);
+      transition: 0.3s;
+    }
+
+    /* --- Auth Styles --- */
+    .auth-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #4e54c8 0%, #8f94fb 100%);
+      padding: 20px;
+    }
+
+    .auth-container {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+      width: 100%;
+      max-width: 400px;
+      transition: all 0.4s ease;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .auth-container.wide-mode {
+      max-width: 650px;
+    }
+
+    .auth-container h2 {
+      text-align: center;
+      color: #333;
+      margin-top: 0;
+      font-weight: 600;
+      margin-bottom: 25px;
+    }
+
+    .auth-form-group {
+      margin-bottom: 20px;
+    }
+
+    .auth-form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #555;
+      font-weight: 500;
+      font-size: 13px;
+      text-transform: uppercase;
+    }
+
+    .auth-form-group input,
+    .auth-form-group textarea {
+      width: 100%;
+      padding: 12px 15px;
+      border: 2px solid #e1e5ee;
+      border-radius: 10px;
+      font-size: 14px;
+      background-color: #f8fafc;
+      outline: none;
+      box-sizing: border-box;
+    }
+
+    .auth-form-group textarea {
+      resize: vertical;
+      height: 80px;
+    }
+
+    .auth-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 20px;
+    }
+
+    .auth-full {
+      grid-column: span 2;
+    }
+
+    @media (max-width: 600px) {
+      .auth-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .auth-full {
+        grid-column: span 1;
+      }
+    }
+
+    .auth-btn {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(to right, #4e54c8, #8f94fb);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+
+    .auth-link {
+      text-align: center;
+      display: block;
+      margin-top: 20px;
+      color: #4e54c8;
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    #dashboardWrapper {
+      display: none;
+    }
+
+    header {
+      background: linear-gradient(45deg, var(--primary), var(--secondary));
+      color: white;
+      padding: 25px 15px;
+      text-align: center;
+      border-bottom-left-radius: 20px;
+      border-bottom-right-radius: 20px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      position: relative;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 1px;
+    }
+
+    .logout-btn {
+      position: absolute;
+      left: 20px;
+      top: 25px;
+      cursor: pointer;
+      font-size: 20px;
+      background: none;
+      border: none;
+      color: white;
+    }
+
+    .dark-toggle {
+      position: absolute;
+      right: 20px;
+      top: 25px;
+      cursor: pointer;
+      font-size: 20px;
+    }
+
+    .container {
+      padding: 20px;
+      margin-bottom: 80px;
+    }
+
+    .sticky-toggles {
+      position: sticky;
+      top: 10px;
+      z-index: 100;
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      background: var(--light);
+      padding: 5px 0;
+      flex-wrap: wrap;
+    }
+
+    .toggle-btn {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      transition: 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-staff {
+      background: var(--success);
+      color: white;
+    }
+
+    .btn-kit {
+      background: var(--secondary);
+      color: white;
+    }
+
+    .collapsible-form {
+      display: none;
+      background: var(--card, white);
+      padding: 20px;
+      border-radius: 15px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      animation: slideDown 0.3s ease;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--card, white);
+      padding: 15px;
+      border-radius: 15px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+      border-left: 5px solid var(--primary);
+    }
+
+    .stat-card h3 {
+      font-size: 12px;
+      color: #7f8c8d;
+      margin: 0;
+      text-transform: uppercase;
+    }
+
+    .stat-card .value {
+      font-size: 18px;
+      font-weight: 600;
+      margin-top: 5px;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 15px;
+      border-radius: 10px;
+      border: 1px solid #ddd;
+      box-sizing: border-box;
+      font-size: 14px;
+    }
+
+    .input-group {
+      background: var(--card, white);
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #555;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 15px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      background: #fafafa;
+      font-size: 15px;
+      box-sizing: border-box;
+    }
+
+    .checkbox-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 15px;
+      background: #f1f2f6;
+      padding: 10px;
+      border-radius: 8px;
+    }
+
+    .checkbox-group label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      margin: 0;
+      color: #333;
+    }
+
+    .checkbox-group input {
+      width: auto;
+      margin: 0;
+    }
+
+    .btn-main {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 15px;
+      width: 100%;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .order-item {
+      background: rgba(255, 255, 255, 0.695);
+      padding: 15px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+    }
+
+    .status-badge {
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: bold;
+    }
+
+    .order-actions {
+      display: flex;
+      gap: 8px;
+      border-top: 1px solid #eee;
+      padding-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      flex: 1;
+      padding: 8px;
+      border: none;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .wa-btn {
+      background: #25D366;
+      color: white;
+    }
+
+    .pdf-btn {
+      background: #e67e22;
+      color: white;
+    }
+
+    .edit-btn {
+      background: #e3f2fd;
+      color: #1976d2;
+    }
+
+    .del-btn {
+      background: #fee;
+      color: var(--danger);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      background: var(--card, white);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0;
+      box-shadow: 0 -2px 15px rgba(0, 0, 0, 0.1);
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      z-index: 1000;
+    }
+
+    .nav-item {
+      border: none;
+      background: none;
+      text-align: center;
+      color: #a4b0be;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .section {
+      display: none;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .active-section {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px;
+      border-bottom: 1px solid #eee;
+      font-size: 14px;
+      align-items: center;
+    }
+
+    .history-card {
+      background: #f1f2f6;
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 10px;
+      font-size: 13px;
+      border-left: 4px solid var(--secondary);
+    }
+
+    #calendar {
+      background: var(--card, white);
+      padding: 10px;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      color: var(--dark);
+    }
+
+    .status-pill {
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 10px;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+
+    .in-studio {
+      background: #e8f5e9;
+      color: #2e7d32;
+    }
+
+    .on-shoot {
+      background: #fff3e0;
+      color: #ef6c00;
+    }
+
+    .repair {
+      background: #ffebee;
+      color: #c62828;
+    }
+
+    /* Cashbook Styling */
+    .cash-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      background: var(--card, white);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    }
+
+    .cash-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cash-title {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .cash-date {
+      font-size: 11px;
+      color: #7f8c8d;
+    }
+
+    .cash-amt {
+      font-weight: bold;
+    }
+
+    .amt-plus {
+      color: var(--success);
+    }
+
+    .amt-minus {
+      color: var(--danger);
+    }
+
+    .report-box {
+      background: #fff;
+      padding: 15px;
+      border-radius: 15px;
+      border: 1px solid #eee;
+      margin-bottom: 20px;
+    }
+
+    .report-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .report-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 5px 0;
+      border-bottom: 1px dashed #eee;
+    }
+
+    /* Loading Spinner */
+    .loader-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.9);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+    }
+
+    .spinner {
+      width: 50px;
+      height: 50px;
+      border: 5px solid #f3f3f3;
+      border-top: 5px solid var(--primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    .loader-text {
+      margin-top: 15px;
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    /* Modern Notification Toast */
+    .modern-toast {
+      visibility: hidden;
+      min-width: 250px;
+      margin-left: -125px;
+      background-color: var(--success);
+      color: #fff;
+      text-align: center;
+      border-radius: 8px;
+      padding: 16px;
+      position: fixed;
+      z-index: 3000;
+      left: 50%;
+      bottom: 80px;
+      font-size: 15px;
+      font-weight: 600;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transition: opacity 0.5s, bottom 0.5s, visibility 0.5s;
+    }
+
+    .modern-toast.show {
+      visibility: visible;
+      opacity: 1;
+      bottom: 100px;
+    }
+
+    /* Custom Notification Modal Styles */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 2000;
+      justify-content: center;
+      align-items: center;
+      backdrop-filter: blur(5px);
+    }
+
+    .modal-content {
+      background: var(--card, white);
+      width: 85%;
+      max-width: 350px;
+      padding: 25px;
+      border-radius: 25px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+      text-align: center;
+      animation: modalPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes modalPop {
+      from {
+        opacity: 0;
+        transform: scale(0.7);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      color: var(--primary);
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .close-btn {
+      font-size: 28px;
+      cursor: pointer;
+      color: #aaa;
+    }
+
+    .modal-body {
+      margin-bottom: 25px;
+      max-height: 250px;
+      overflow-y: auto;
+    }
+
+    .shoot-card {
+      background: #f8f9fa;
+      padding: 12px;
+      margin-bottom: 10px;
+      border-radius: 12px;
+      border-left: 5px solid var(--secondary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--dark);
+      text-align: left;
+    }
+
+    /* --- CSS FOR TRACKING FEATURE --- */
+    .tracking-container {
+      max-width: 400px;
+      margin: 40px auto;
+      background: var(--card, white);
+      padding: 30px 20px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+
+    .timeline {
+      position: relative;
+      margin-top: 30px;
+      text-align: left;
+      padding-left: 30px;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 14px;
+      top: 0;
+      height: 100%;
+      width: 3px;
+      background: #eee;
+    }
+
+    .step {
+      position: relative;
+      margin-bottom: 25px;
+    }
+
+    .step::before {
+      content: '';
+      position: absolute;
+      left: -35px;
+      top: 2px;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #eee;
+      border: 3px solid white;
+      box-shadow: 0 0 0 2px #eee;
+    }
+
+    .step.completed::before {
+      background: var(--success);
+      box-shadow: 0 0 0 2px var(--success);
+    }
+
+    .step.active::before {
+      background: var(--primary);
+      box-shadow: 0 0 0 3px rgba(78, 84, 200, 0.3);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(78, 84, 200, 0.4);
+      }
+
+      70% {
+        box-shadow: 0 0 0 10px rgba(78, 84, 200, 0);
+      }
+
+      100% {
+        box-shadow: 0 0 0 0 rgba(78, 84, 200, 0);
+      }
+    }
+
+    .step h4 {
+      margin: 0;
+      font-size: 15px;
+      color: #333;
+    }
+
+    .step p {
+      margin: 3px 0 0 0;
+      font-size: 12px;
+      color: #777;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="customerTrackingView" style="display: none; background: #f4f7f6; min-height: 100vh; padding: 20px;">
+    <div class="tracking-container">
+      <h2>📸 AV Studio</h2>
+      <p style="color: #666; font-size: 14px;">హలో <b id="trackCustName"></b>, మీ ఆర్డర్ వర్క్ స్టేటస్ కింద చూడండి:</p>
+      <div class="timeline" id="trackingTimeline"></div>
+      <div style="margin-top: 30px; padding: 15px; background: #fb0303; border-radius: 10px;">
+        <p style="margin: 0; font-size: 13px; font-weight: bold; color: var(--light);">బ్యాలెన్స్: ₹<span
+            id="trackBal"></span></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="loader" class="loader-overlay">
+    <div class="spinner"></div>
+    <div class="loader-text">డేటా లోడ్ అవుతోంది...</div>
+  </div>
+
+  <div id="modernToast" class="modern-toast">✅ సక్సెస్!</div>
+
+  <div class="auth-wrapper" id="authWrapper">
+    <div class="auth-container" id="authContainer">
+
+      <div id="loginSection">
+        <h2>Studio Login</h2>
+        <div class="auth-form-group">
+          <label>Email ID</label>
+          <input type="email" id="loginEmail" placeholder="Enter your email">
+        </div>
+        <div class="auth-form-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" placeholder="Enter password">
+        </div>
+        <button class="auth-btn" onclick="loginStudio()">Login to Studio</button>
+        <a class="auth-link" onclick="toggleAuth('register')">Don't have an account? Register here</a>
+      </div>
+
+      <div id="registerSection" style="display: none;">
+        <h2>Register New Studio</h2>
+        <div class="auth-grid">
+          <div class="auth-form-group"><label>Email ID</label><input type="email" id="regEmail"
+              placeholder="yourmail@gmail.com"></div>
+          <div class="auth-form-group"><label>Password</label><input type="password" id="regPassword"
+              placeholder="Min 6 chars"></div>
+          <div class="auth-form-group auth-full">
+            <hr style="border:1px solid #eee;">
+          </div>
+          <div class="auth-form-group"><label>Studio Name</label><input type="text" id="regStudioName"
+              placeholder="Ex: AV STUDIO"></div>
+          <div class="auth-form-group"><label>Proprietor Name</label><input type="text" id="regOwnerName"
+              placeholder="Your Name"></div>
+          <div class="auth-form-group"><label>Phone Number</label><input type="number" id="regPhone"
+              placeholder="10 digit number"></div>
+          <div class="auth-form-group"><label>UPI ID (For Bills)</label><input type="text" id="regUpi"
+              placeholder="yourname@upi"></div>
+          <div class="auth-form-group auth-full">
+            <hr style="border:1px solid #eee;">
+          </div>
+          <div class="auth-form-group auth-full">
+            <h4 style="margin:0; color:#333;">Equipment / Kit Details (కామాతో వేరుచేయండి)</h4>
+          </div>
+          <div class="auth-form-group auth-full"><label>Cameras</label><textarea id="regCameras"
+              placeholder="Ex: Sony A7M3, Canon R5"></textarea></div>
+          <div class="auth-form-group"><label>Lenses</label><textarea id="regLenses"
+              placeholder="Ex: 24-70mm GM"></textarea></div>
+          <div class="auth-form-group"><label>Drones/Extra</label><textarea id="regDrones"
+              placeholder="Ex: DJI Mavic 3"></textarea></div>
+        </div>
+        <button class="auth-btn" onclick="registerStudio()">Create Studio Account</button>
+        <a class="auth-link" onclick="toggleAuth('login')">Already have an account? Login</a>
+      </div>
+    </div>
+  </div>
+
+
+  <div id="dashboardWrapper">
+    <header>
+      <button class="logout-btn" onclick="logoutStudio()">🚪</button>
+      <h1 id="headerStudioName">📸 AV Studio Manager</h1>
+      <div class="dark-toggle" onclick="toggleDarkMode()">🌓</div>
+    </header>
+
+    <div class="container">
+
+      <div id="home" class="section active-section">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <h3>మొత్తం ఆర్డర్స్</h3>
+            <div class="value" id="totalOrders">0</div>
+          </div>
+          <div class="stat-card" style="border-left-color: var(--danger);">
+            <h3>రావాల్సిన బ్యాలెన్స్</h3>
+            <div class="value" id="totalBalance" style="color: var(--danger);">₹ 0</div>
+          </div>
+        </div>
+        <input type="text" id="searchInput" class="search-box" placeholder="🔍 కస్టమర్ పేరుతో వెతకండి..."
+          onkeyup="filterOrders()">
+        <h3 style="font-size: 16px; margin-bottom: 10px;">ఇటీవలి ఆర్డర్లు</h3>
+        <div id="orderList">డేటా లోడ్ అవుతోంది...</div>
+      </div>
+
+      <div id="add-order" class="section">
+        <div class="input-group">
+          <h3 id="formTitle" style="margin-top: 0;">New Registration</h3>
+          <input type="hidden" id="editOrderId">
+
+          <label>Order Date</label><input type="date" id="orderDate">
+          <label>Customer Name</label><input type="text" id="custName" placeholder="కస్టమర్ పేరు">
+          <label>Mobile Number</label><input type="tel" id="custPhone" placeholder="98765 XXXXX">
+          <label>Event Location</label><input type="text" id="eventLoc" placeholder="ఫంక్షన్ ఎక్కడ?">
+
+          <label>Current Work Status</label>
+          <select id="workStatus">
+            <option value="1">📸 Shooting Done</option>
+            <option value="2">✂️ Editing in Progress</option>
+            <option value="3">🎨 Color Grading & Album</option>
+            <option value="4">✅ Ready to Deliver</option>
+          </select>
+
+          <label>Event Type</label>
+          <select id="eventType">
+            <option>Temple</option>
+            <option>Birthday</option>
+            <option>Rice Ceremony</option>
+            <option>Engagement</option>
+            <option>Wedding</option>
+            <option>Maternity</option>
+            <option>Outdoor Shoot</option>
+            <option>Corporate Event</option>
+          </select>
+
+          <label>Required Services</label>
+          <div class="checkbox-group">
+            <label><input type="checkbox" class="deliverable" value="photos"> photos</label>
+            <label><input type="checkbox" class="deliverable" value="video"> video</label>
+            <label><input type="checkbox" class="deliverable" value="photos With Album"> photos With Album</label>
+            <label><input type="checkbox" class="deliverable" value="Cinematic video"> Cinematic video</label>
+            <label><input type="checkbox" class="deliverable" value="Cinematic photos"> Cinematic Photos </label>
+            <label><input type="checkbox" class="deliverable" value="Live with Video"> Live with Video </label>
+            <label><input type="checkbox" class="deliverable" value="Drone"> Drone</label>
+            <label><input type="checkbox" class="deliverable" value="Live"> Live Streaming</label>
+          </div>
+
+          <label>Total Package Cost (₹)</label><input type="number" id="totalPrice" placeholder="0.00">
+          <label>Advance Paid (₹)</label><input type="number" id="advancePaid" placeholder="0.00">
+          <label>Drive/Photos Link</label><input type="url" id="driveLink" placeholder="https://drive.google.com/...">
+
+          <button class="btn-main" id="saveBtn" onclick="saveOrder()">Save Order Details</button>
+        </div>
+      </div>
+
+      <div id="calendar-section" class="section">
+        <div class="input-group">
+          <h3>📅 Events Calendar</h3>
+          <div id="calendar"></div>
+        </div>
+      </div>
+
+      <div id="tools" class="section">
+        <button class="btn-main" style="background: #27ae60; margin-bottom: 20px;" onclick="exportToExcel()">📊 Download
+          Excel Report</button>
+
+        <div class="sticky-toggles">
+          <button class="toggle-btn btn-staff" onclick="toggleForm('staffForm')">👤 Add Staff Pay</button>
+          <button class="toggle-btn" style="background: #e67e22; color: white;" onclick="openEditProfile()">⚙️ Edit
+            Profile</button>
+        </div>
+
+        <div id="profileForm" class="collapsible-form">
+          <h3 style="color: #e67e22; margin-top: 0;">⚙️ Edit Studio Profile</h3>
+          <label>Studio Name</label><input type="text" id="editStudioName">
+          <label>Proprietor Name</label><input type="text" id="editOwnerName">
+          <label>WhatsApp Number</label><input type="number" id="editPhone">
+          <label>UPI ID (For Bills)</label><input type="text" id="editUpi">
+          <hr style="border: 1px solid #eee;">
+          <h4 style="margin: 0 0 10px 0; color: #333;">Update Kit Details</h4>
+          <label>Cameras (కామాతో వేరుచేయండి)</label>
+          <textarea id="editCameras"></textarea>
+          <label>Lenses</label>
+          <textarea id="editLenses"></textarea>
+          <label>Drones & Extra Gear</label>
+          <textarea id="editDrones"></textarea>
+          <button class="btn-main" style="background: #e67e22;" onclick="updateProfile()">Update & Save Profile</button>
+        </div>
+
+        <div id="staffForm" class="collapsible-form">
+          <h3>Add Staff Payment</h3>
+          <input type="text" id="staffName" placeholder="Staff Name">
+          <label>Select Program (Event)</label>
+          <select id="staffEventLink">
+            <option value="General">General/Other</option>
+          </select>
+          <label>Payment Date</label><input type="date" id="staffDate">
+          <input type="number" id="staffSalary" placeholder="Amount (₹)">
+          <button class="btn-main" style="background:var(--success)" onclick="saveStaff()">Save Staff Pay</button>
+        </div>
+
+        <div class="input-group">
+          <h3 style="margin-top: 0;">Staff Payment History 👷‍♂️</h3>
+          <div id="staffList"></div>
+        </div>
+        <div class="input-group">
+          <h3 style="margin-top: 0;">కస్టమర్ హిస్టరీ 👤</h3>
+          <input type="text" id="historySearch" class="search-box" placeholder="కస్టమర్ పేరు టైప్ చేయండి..."
+            onkeyup="showCustomerHistory()">
+          <div id="historyDisplay" style="font-size: 14px; color: #555;">పేరు సెర్చ్ చేసి హిస్టరీ చూడండి.</div>
+        </div>
+
+        <div class="input-group" style="margin-top: 20px; background: #fffaf0; border: 1px solid #ffeaa7;">
+          <h3 style="margin-top: 0; color: #d35400;">📢 ప్రమోషనల్ బ్రాడ్‌కాస్ట్</h3>
+          <p style="font-size: 12px; color: #7f8c8d; margin-bottom: 10px;">ఆఫర్స్ లేదా పండుగ శుభాకాంక్షలు పంపడానికి
+            మెసేజ్ టైప్ చేయండి.</p>
+          <textarea id="promoMessage" rows="4"
+            placeholder="ఉదా: నమస్కారం! శ్రావణ మాసం సందర్భంగా ఫోటోషూట్‌పై 20% డిస్కౌంట్..."
+            style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #ddd; font-family: 'Inter', sans-serif; resize: vertical; margin-bottom: 15px; box-sizing: border-box;"></textarea>
+          <button class="btn-main" onclick="prepareBroadcast()" style="background: #e67e22; margin-bottom: 10px;">మెసేజ్
+            రెడీ చేయండి</button>
+          <div id="broadcastList"
+            style="display: none; max-height: 300px; overflow-y: auto; margin-top: 15px; border-top: 1px solid #eee; padding-top: 10px;">
+          </div>
+        </div>
+      </div>
+
+      <div id="kitFormSection" class="section">
+        <div class="input-group"
+          style="border: 2px solid var(--secondary); box-shadow: 0 8px 20px rgba(143, 148, 251, 0.2);">
+          <h3 style="color: var(--primary); font-size: 18px; margin-top: 0; text-align: center;">📸 కిట్ మేనేజ్‌మెంట్
+          </h3>
+          <label style="color: var(--primary);">ఏ కిట్ ఇస్తున్నారు?</label>
+          <select id="kitItemSelect" style="border-color: var(--secondary); border-width: 2px;">
+            <option value="">లోడ్ అవుతోంది...</option>
+          </select>
+
+          <label style="color: var(--primary);">ఎవరికి ఇచ్చారు?</label>
+          <input type="text" id="rentTo" placeholder="వ్యక్తి లేదా స్టూడియో పేరు..."
+            style="border-color: var(--secondary); border-width: 2px;">
+
+          <label style="color: var(--primary);">రెంట్ అమౌంట్ (₹)</label>
+          <input type="number" id="rentAmount" placeholder="ఉదాహరణకు: 1500"
+            style="border-color: var(--secondary); border-width: 2px;">
+
+          <label style="color: var(--primary);">ప్రస్తుత స్టేటస్</label>
+          <select id="itemStatus" style="border-color: var(--secondary); border-width: 2px;">
+            <option value="in-studio">✅ స్టూడియోలో ఉంది (In-Studio)</option>
+            <option value="on-shoot">🎥 రెంట్‌కి వెళ్ళింది (On-Shoot)</option>
+            <option value="repair">🛠️ రిపేర్‌లో ఉంది (Repair)</option>
+          </select>
+
+          <button class="btn-main"
+            style="background: linear-gradient(45deg, var(--primary), var(--secondary)); font-size: 18px; margin-top: 10px;"
+            onclick="saveEquip()">అప్‌డేట్ చేయండి</button>
+        </div>
+
+        <div class="input-group" style="margin-top: 20px;">
+          <h3 style="margin-top: 0;">My Kit Tracking 📸</h3>
+          <div id="equipList"></div>
+        </div>
+      </div>
+
+      <div id="accounts" class="section">
+        <div class="input-group"
+          style="background: linear-gradient(45deg, var(--primary), var(--secondary)); color: white; text-align: center;">
+          <p style="margin:0; font-size: 12px; opacity: 0.9;">ప్రస్తుత నికర లాభం (Net Balance)</p>
+          <h1 id="netProfit" style="margin: 5px 0;">₹ 0</h1>
+        </div>
+
+        <div class="report-box">
+          <div class="report-header">
+            <h3 style="margin:0; font-size: 16px;">📊 మంత్లీ రిపోర్ట్</h3>
+            <input type="month" id="reportMonth" style="width: auto; margin:0; padding: 5px;"
+              onchange="generateMonthlyReport()">
+          </div>
+          <div id="reportDisplay">
+            <p style="font-size:12px; color:#999; text-align:center;">నెలని ఎంచుకుని రిపోర్ట్ చూడండి.</p>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card" style="border-left-color: var(--success);">
+            <h3>మొత్తం ఆదాయం</h3>
+            <div class="value" id="totalRevenue" style="color: var(--success);">₹ 0</div>
+          </div>
+          <div class="stat-card" style="border-left-color: var(--danger);">
+            <h3>మొత్తం ఖర్చులు</h3>
+            <div class="value" id="totalExpensesDisplay" style="color: var(--danger);">₹ 0</div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <h3>కొత్త ఖర్చుని జోడించు</h3>
+          <input type="text" id="expDesc" placeholder="Description">
+          <input type="number" id="expAmount" placeholder="Amount">
+          <button class="btn-main" style="background: var(--danger);" onclick="saveExpense()">Add Expense</button>
+        </div>
+
+        <h3 style="font-size: 16px; margin-bottom: 10px;">Transaction History (Cashbook)</h3>
+        <div id="cashbookList">లోడ్ అవుతోంది...</div>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <button class="nav-item active" onclick="showSection('home', this)">🏠<br>Home</button>
+      <button class="nav-item" onclick="showSection('add-order', this)">➕<br>Add</button>
+      <button class="nav-item" onclick="showSection('calendar-section', this)">📅<br>Calendar</button>
+      <button class="nav-item" onclick="showSection('tools', this)">🛠️<br>Tools</button>
+      <button class="nav-item" onclick="showSection('kitFormSection', this)">📸 <br>My Kit</button>
+      <button class="nav-item" onclick="showSection('accounts', this)">📊<br>Accounts</button>
+    </div>
+  </div>
+  <div id="notifModal" class="modal-overlay" onclick="closeNotif()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3>📅 నేటి షూటింగ్స్</h3>
+        <span class="close-btn" onclick="closeNotif()">&times;</span>
+      </div>
+      <div id="notifBody" class="modal-body"></div>
+      <button class="btn-main" onclick="closeNotif()">సరే</button>
+    </div>
+  </div>
+
+
+  <script>
+    // --- MODERN TOAST FUNCTION ---
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById("modernToast");
+      toast.innerText = message;
+      toast.style.backgroundColor = type === 'error' ? 'var(--danger)' : 'var(--success)';
+      toast.className = "modern-toast show";
+      setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 3000);
+    }
+
+    // --- FIREBASE CONFIGURATION ---
+    const firebaseConfig = {
+      apiKey: "AIzaSyDTF0uTHE6IKwLOBnFQPEx22DtpBlJEqmM",
+      authDomain: "mytambolagame.firebaseapp.com",
+      databaseURL: "https://mytambolagame-default-rtdb.firebaseio.com",
+      projectId: "mytambolagame",
+      storageBucket: "mytambolagame.firebasestorage.app",
+      messagingSenderId: "1044403293996",
+      appId: "1:1044403293996:web:1c0a4b9aa7b161079b2689",
+      measurementId: "G-V463119V16"
+    };
+    if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
+    const auth = firebase.auth();
+    const database = firebase.database();
+
+    // GLOBAL VARIABLES
+    let currentUserUid = null;
+    let currentUserProfile = {};
+    let allOrders = {}, allStaff = {}, allExpenses = {}, allEquip = {}, allKitTransactions = {}, calendar;
+
+    // --- AUTHENTICATION LOGIC ---
+    function toggleAuth(type) {
+      const container = document.getElementById('authContainer');
+      if (type === 'register') {
+        document.getElementById('loginSection').style.display = 'none';
+        document.getElementById('registerSection').style.display = 'block';
+        container.classList.add('wide-mode');
+      } else {
+        document.getElementById('registerSection').style.display = 'none';
+        document.getElementById('loginSection').style.display = 'block';
+        container.classList.remove('wide-mode');
+      }
+    }
+
+    function registerStudio() {
+      const email = document.getElementById('regEmail').value, pass = document.getElementById('regPassword').value;
+      const studio = document.getElementById('regStudioName').value, owner = document.getElementById('regOwnerName').value;
+      const phone = document.getElementById('regPhone').value, upi = document.getElementById('regUpi').value;
+
+      const cams = document.getElementById('regCameras').value.split(',').map(i => i.trim()).filter(i => i);
+      const lens = document.getElementById('regLenses').value.split(',').map(i => i.trim()).filter(i => i);
+      const drones = document.getElementById('regDrones').value.split(',').map(i => i.trim()).filter(i => i);
+
+      if (!email || !pass || !studio || !phone) return alert("దయచేసి ముఖ్యమైన వివరాలన్నీ నింపండి!");
+      document.getElementById('loader').style.display = 'flex';
+
+      auth.createUserWithEmailAndPassword(email, pass).then(cred => {
+        return database.ref('studios/' + cred.user.uid + '/profile').set({
+          studioName: studio, ownerName: owner, phone: phone, upi: upi,
+          kit: { cameras: cams, lenses: lens, drones: drones }
+        });
+      }).then(() => {
+        document.getElementById('loader').style.display = 'none';
+        showToast("రిజిస్ట్రేషన్ సక్సెస్! లాగిన్ అవ్వండి."); toggleAuth('login');
+      }).catch(err => { document.getElementById('loader').style.display = 'none'; alert("Error: " + err.message); });
+    }
+
+    function loginStudio() {
+      const email = document.getElementById('loginEmail').value, pass = document.getElementById('loginPassword').value;
+      if (!email || !pass) return alert("ఈమెయిల్ & పాస్వర్డ్ ఇవ్వండి!");
+      document.getElementById('loader').style.display = 'flex';
+      auth.signInWithEmailAndPassword(email, pass).then(() => {
+        showToast("లాగిన్ విజయవంతమైంది! ✅");
+      }).catch(err => {
+        document.getElementById('loader').style.display = 'none'; alert("Login Failed: " + err.message);
+      });
+    }
+
+    function logoutStudio() { auth.signOut(); showToast("లాగౌట్ అయ్యారు!", "error"); }
+
+    // --- AUTH STATE OBSERVER ---
+    auth.onAuthStateChanged(user => {
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('track')) return;
+
+      if (user) {
+        currentUserUid = user.uid;
+        document.getElementById('authWrapper').style.display = 'none';
+        document.getElementById('dashboardWrapper').style.display = 'block';
+        loadStudioData(user.uid);
+      } else {
+        currentUserUid = null;
+        document.getElementById('authWrapper').style.display = 'flex';
+        document.getElementById('dashboardWrapper').style.display = 'none';
+        document.getElementById('loader').style.display = 'none';
+      }
+    });
+
+    // --- LOAD USER SPECIFIC DATA ---
+    function loadStudioData(uid) {
+      database.ref('studios/' + uid + '/profile').once('value').then(snap => {
+        if (snap.exists()) {
+          currentUserProfile = snap.val();
+          document.getElementById('headerStudioName').innerText = "📸 " + currentUserProfile.studioName;
+
+          const kitSelect = document.getElementById('kitItemSelect');
+          kitSelect.innerHTML = '<option value="">-- ఎంచుకోండి --</option>';
+          const allKits = [...(currentUserProfile.kit?.cameras || []), ...(currentUserProfile.kit?.lenses || []), ...(currentUserProfile.kit?.drones || [])];
+          allKits.forEach(k => kitSelect.innerHTML += `<option value="${k}">${k}</option>`);
+        }
+      });
+
+      setupDatabaseListeners(uid);
+
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('orderDate').value = today;
+      document.getElementById('reportMonth').value = today.slice(0, 7);
+      if (document.getElementById('staffDate')) document.getElementById('staffDate').value = today;
+      initCalendar();
+    }
+
+    // --- DATA LISTENERS ---
+    let updateTimer;
+    function triggerUIUpdates() {
+      clearTimeout(updateTimer);
+      updateTimer = setTimeout(() => { renderCashbook(); generateMonthlyReport(); }, 200);
+    }
+
+    function setupDatabaseListeners(uid) {
+      const userRef = database.ref('studios/' + uid);
+
+      userRef.child('orders').on('value', snap => {
+        allOrders = snap.val() || {};
+        renderOrders(); renderCashbook(); updateCalendar(); generateMonthlyReport();
+        document.getElementById('loader').style.display = 'none';
+
+        if (!window.initialCheckDone && Object.keys(allOrders).length > 0) {
+          setTimeout(checkNotifications, 2000);
+          window.initialCheckDone = true;
+        }
+      });
+
+      userRef.child('staff').on('value', snap => { allStaff = snap.val() || {}; renderStaffList(); renderCashbook(); });
+      userRef.child('equip').on('value', snap => { allEquip = snap.val() || {}; renderEquipList(); });
+      userRef.child('kit_trans').on('value', snap => { allKitTransactions = snap.val() || {}; triggerUIUpdates(); });
+      userRef.child('expenses').on('value', snap => { allExpenses = snap.val() || {}; triggerUIUpdates(); });
+    }
+
+
+    // --- TRACKING VIEW LOGIC (SECURE) ---
+    function initTrackingView() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const trackId = urlParams.get('track');
+      const studioId = urlParams.get('studio'); // కొత్తగా స్టూడియో ID తీసుకుంటున్నాము
+
+      if (trackId && studioId) {
+        document.getElementById('authWrapper').style.display = 'none';
+        document.getElementById('dashboardWrapper').style.display = 'none';
+        document.getElementById('customerTrackingView').style.display = 'block';
+
+        // కేవలం ఆ ఒక్క ఆర్డర్ మరియు స్టూడియో పేరు మాత్రమే డైరెక్ట్ గా లాగుతున్నాము
+        const orderRef = database.ref('studios/' + studioId + '/orders/' + trackId).once('value');
+        const profileRef = database.ref('studios/' + studioId + '/profile').once('value');
+
+        Promise.all([orderRef, profileRef]).then(snapshots => {
+          hideLoader();
+          const orderSnap = snapshots[0];
+          const profileSnap = snapshots[1];
+
+          if (orderSnap.exists()) {
+            const foundOrder = orderSnap.val();
+            const foundStudioName = profileSnap.val()?.studioName || "AV Studio";
+
+            document.querySelector('.tracking-container h2').innerText = "📸 " + foundStudioName;
+            document.getElementById('trackCustName').innerText = foundOrder.name;
+            document.getElementById('trackBal').innerText = foundOrder.balance.toLocaleString();
+
+            const statusNum = parseInt(foundOrder.workStatus || 1);
+            const steps = [
+              { id: 1, title: "📸 Shooting Done", desc: "ఫుటేజ్ స్టూడియోకి చేరుకుంది" },
+              { id: 2, title: "✂️ Editing in Progress", desc: "వీడియో/ఫోటోస్ ఎడిటింగ్ జరుగుతోంది" },
+              { id: 3, title: "🎨 Color Grading & Album", desc: "కలర్ కరెక్షన్ మరియు ఆల్బమ్ డిజైన్" },
+              { id: 4, title: "✅ Ready to Deliver", desc: "మీ ఔట్‌పుట్ సిద్ధంగా ఉంది!" }
+            ];
+            let timelineHTML = "";
+            steps.forEach(s => {
+              let statusClass = "";
+              if (s.id < statusNum) statusClass = "completed";
+              if (s.id === statusNum) statusClass = "active";
+              timelineHTML += `<div class="step ${statusClass}"><h4>${s.title}</h4><p>${s.desc}</p></div>`;
+            });
+            document.getElementById('trackingTimeline').innerHTML = timelineHTML;
+          } else {
+            document.getElementById('customerTrackingView').innerHTML = "<h3 style='text-align:center; margin-top:50px;'>ఆర్డర్ కనుగొనబడలేదు లేదా తప్పు లింక్! 😕</h3>";
+          }
+        }).catch(err => {
+          hideLoader();
+          document.getElementById('customerTrackingView').innerHTML = "<h3 style='text-align:center; margin-top:50px; color:red;'>డేటా లోడ్ అవ్వడంలో ఎర్రర్! సెక్యూరిటీ చెక్ చేయండి.</h3>";
+        });
+      }
+    }
+
+    // ట్రాకింగ్ లింక్ లో స్టూడియో ID (currentUserUid) కూడా పంపుతున్నాము
+    function sendTrackingWA(name, phone, id) {
+      const trackingLink = window.location.origin + window.location.pathname + "?studio=" + currentUserUid + "&track=" + id;
+      const msg = `హలో ${name},\n\n${currentUserProfile.studioName} నుండి మీ ఫోటో/వీడియో వర్క్ ఏ దశలో ఉందో ఈ కింది లింక్ ద్వారా ఎప్పటికప్పుడు తెలుసుకోండి:\n\n📍 ${trackingLink}\n\nThank you!`;
+      window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(msg)}`);
+    }
+
+
+
+    window.onload = function () {
+      initTrackingView();
+    };
+
+    function toggleDarkMode() { document.body.classList.toggle('dark-mode'); }
+
+    function toggleForm(id) {
+      const f = document.getElementById(id); const isV = f.style.display === 'block';
+      document.querySelectorAll('.collapsible-form').forEach(el => el.style.display = 'none');
+      f.style.display = isV ? 'none' : 'block';
+    }
+
+    function hideLoader() { document.getElementById('loader').style.display = 'none'; }
+
+    function showSection(id, btn) {
+      document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active-section'));
+      document.getElementById(id).classList.add('active-section');
+      document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      if (id === 'calendar-section' && calendar) setTimeout(() => calendar.render(), 200);
+      if (id === 'tools' || id === 'add-order') updateStaffEventDropdown();
+    }
+
+    function updateStaffEventDropdown() {
+      const drop = document.getElementById('staffEventLink');
+      if (!drop) return;
+      drop.innerHTML = '<option value="General">General/Other</option>';
+      for (let id in allOrders) {
+        let op = document.createElement('option');
+        op.value = allOrders[id].name; op.text = `${allOrders[id].name} (${allOrders[id].date})`;
+        drop.appendChild(op);
+      }
+    }
+
+    function filterOrders() {
+      const val = document.getElementById('searchInput').value.toLowerCase();
+      document.querySelectorAll('#orderList .order-item').forEach(el => {
+        const name = el.querySelector('b').innerText.toLowerCase();
+        el.style.display = name.includes(val) ? 'flex' : 'none';
+      });
+    }
+
+    function renderOrders() {
+      const list = document.getElementById('orderList'); list.innerHTML = "";
+      let pending = 0; let count = 0;
+      Object.keys(allOrders).reverse().forEach(id => {
+        let o = allOrders[id]; count++; pending += o.balance;
+        list.innerHTML += `<div class="order-item">
+                    <div class="order-header"><b>${o.name}</b> <span class="status-pill ${o.balance == 0 ? 'in-studio' : 'repair'}">${o.balance == 0 ? 'Paid' : 'Pending'}</span></div>
+                    <div style="font-size: 13px; font-weight: 600; color: var(--primary); margin-bottom: 2px;">${o.type}</div>
+                    <div style="font-size: 12px; color: #555;">
+                        📅 ${o.date} <br>📍 ${o.location || 'No Location'} <br>💰 Bal: <b>₹${o.balance.toLocaleString()}</b>
+                    </div>
+                    <div class="order-actions">
+                        <button class="action-btn pdf-btn" onclick="downloadPDF('${id}')">Invoice</button>
+                        <button class="action-btn edit-btn" onclick="editOrder('${id}')">Edit</button>
+                        <button class="action-btn" style="background: #9b59b6; color: white;" onclick="sendTrackingWA('${o.name}','${o.phone}','${id}')">Track</button>
+                        <button class="action-btn del-btn" onclick="deleteOrder('${id}')">Del</button>
+                    </div></div>`;
+      });
+      document.getElementById('totalOrders').innerText = count;
+      document.getElementById('totalBalance').innerText = "₹ " + pending.toLocaleString();
+    }
+
+    function saveOrder() {
+      const editId = document.getElementById('editOrderId').value;
+      const id = editId || Date.now().toString();
+      let svs = []; document.querySelectorAll('.deliverable:checked').forEach(c => svs.push(c.value));
+
+      let tPrice = Number(document.getElementById('totalPrice').value);
+      let aPaid = Number(document.getElementById('advancePaid').value);
+      let calculatedBalance = tPrice - aPaid;
+      if (calculatedBalance < 0) calculatedBalance = 0; // మైనస్ లో వెళ్లకుండా
+
+      const data = {
+        id, name: document.getElementById('custName').value, phone: document.getElementById('custPhone').value,
+        location: document.getElementById('eventLoc').value || "", type: document.getElementById('eventType').value,
+        date: document.getElementById('orderDate').value, services: svs.join(', '), drive: document.getElementById('driveLink').value || "",
+        total: tPrice, advance: aPaid, balance: calculatedBalance,
+        workStatus: document.getElementById('workStatus') ? document.getElementById('workStatus').value : "1"
+      };
+      if (!data.name || !data.total || !data.phone) return alert("పేరు, ఫోన్ మరియు ధర ఖచ్చితంగా ఇవ్వాలి!");
+
+      database.ref('studios/' + currentUserUid + '/orders/' + id).set(data).then(() => {
+        showToast("ఆర్డర్ విజయవంతంగా సేవ్ అయింది! ✅");
+        resetForm();
+        showSection('home', document.querySelectorAll('.nav-item')[0]);
+      });
+    }
+
+    function resetForm() {
+      document.getElementById('editOrderId').value = "";
+      document.querySelectorAll('#add-order input[type="text"], #add-order input[type="number"], #add-order input[type="tel"], #add-order input[type="url"]').forEach(i => i.value = "");
+      document.querySelectorAll('.deliverable').forEach(c => c.checked = false);
+      document.getElementById('orderDate').value = new Date().toISOString().split('T')[0];
+      document.getElementById('formTitle').innerText = "New Registration";
+      document.getElementById('saveBtn').innerText = "Save Order Details";
+      if (document.getElementById('workStatus')) document.getElementById('workStatus').value = "1";
+    }
+
+    function editOrder(id) {
+      const o = allOrders[id]; document.getElementById('editOrderId').value = id;
+      document.getElementById('custName').value = o.name; document.getElementById('custPhone').value = o.phone;
+      document.getElementById('orderDate').value = o.date; document.getElementById('totalPrice').value = o.total;
+      document.getElementById('advancePaid').value = o.advance; document.getElementById('eventLoc').value = o.location || "";
+      document.getElementById('eventType').value = o.type || "Wedding"; document.getElementById('driveLink').value = o.drive || "";
+      document.querySelectorAll('.deliverable').forEach(c => c.checked = false);
+      if (o.services) {
+        const selectedServices = o.services.split(', ');
+        document.querySelectorAll('.deliverable').forEach(c => { if (selectedServices.includes(c.value)) c.checked = true; });
+      }
+      if (document.getElementById('workStatus')) document.getElementById('workStatus').value = o.workStatus || "1";
+      showSection('add-order', document.querySelectorAll('.nav-item')[1]);
+      document.getElementById('formTitle').innerText = "Edit Order Details";
+      document.getElementById('saveBtn').innerText = "Update Order Details";
+    }
+
+    function deleteOrder(id) {
+      if (confirm("డిలీట్ చేయాలా?")) {
+        database.ref('studios/' + currentUserUid + '/orders/' + id).remove().then(() => showToast("ఆర్డర్ డిలీట్ చేయబడింది", "error"));
+      }
+    }
+
+    // --- PDF GENERATION ---
+    function getQRCodeDataUrl(url) {
+      return new Promise((resolve, reject) => {
+        const img = new Image(); img.crossOrigin = 'Anonymous';
+        img.onload = () => { const canvas = document.createElement('canvas'); canvas.width = img.width; canvas.height = img.height; const ctx = canvas.getContext('2d'); ctx.drawImage(img, 0, 0); resolve(canvas.toDataURL('image/png')); };
+        img.onerror = () => reject(new Error("QR Error")); img.src = url;
+      });
+    }
+
+    async function downloadPDF(id) {
+      showToast("PDF రెడీ అవుతోంది...");
+      const o = allOrders[id]; const { jsPDF } = window.jspdf; const doc = new jsPDF();
+      const upiID = currentUserProfile.upi || "default@upi";
+      const businessName = currentUserProfile.studioName || "AV STUDIO";
+      const cleanAmount = o.balance.toString().replace(/[^0-9.]/g, '');
+      const upiString = `upi://pay?pa=${upiID}&pn=${encodeURIComponent(businessName)}&am=${cleanAmount}&cu=INR`;
+      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiString)}`;
+      try {
+        const qrImageData = await getQRCodeDataUrl(qrUrl);
+        doc.setFillColor(41, 128, 185); doc.rect(0, 0, 210, 45, 'F');
+        doc.setTextColor(255, 255, 255); doc.setFontSize(26); doc.setFont("helvetica", "bold"); doc.text(businessName, 20, 25);
+        doc.setFontSize(10); doc.setFont("helvetica", "normal"); doc.text("Premium Photography & Videography Services", 20, 33);
+        doc.text("INVOICE NO:", 145, 20); doc.setFont("helvetica", "bold"); doc.text(`#INV-${id.toString().slice(-4)}`, 175, 20);
+        doc.setFont("helvetica", "normal"); doc.text("DATE:", 145, 27); doc.text(`${o.date}`, 175, 27);
+        doc.setTextColor(44, 62, 80); doc.setFontSize(12); doc.setFont("helvetica", "bold"); doc.text("BILL TO:", 20, 60);
+        doc.setFontSize(14); doc.text(`${o.name}`, 20, 70);
+        doc.setFontSize(10); doc.setFont("helvetica", "normal"); doc.text(`Phone: ${o.phone}`, 20, 77); doc.text(`Location: ${o.location || 'N/A'}`, 20, 84);
+        doc.setFillColor(245, 246, 250); doc.rect(20, 95, 170, 10, 'F'); doc.setFont("helvetica", "bold"); doc.text("Description", 25, 102); doc.text("Amount (INR)", 155, 102);
+        doc.setFont("helvetica", "normal"); doc.text(`${o.type} (${o.services || 'General'})`, 25, 115); doc.text(`Rs. ${o.total.toLocaleString()}`, 158, 115);
+        doc.line(20, 120, 190, 120);
+        let currentY = 135; doc.text("Total Amount:", 130, currentY); doc.text(`Rs. ${o.total.toLocaleString()}`, 165, currentY);
+        currentY += 8; doc.setTextColor(39, 174, 96); doc.text("Advance Paid:", 130, currentY); doc.text(`(-) Rs. ${o.advance.toLocaleString()}`, 158, currentY);
+        currentY += 10; doc.setFillColor(44, 62, 80); doc.rect(125, currentY, 65, 15, 'F'); doc.setTextColor(255, 255, 255); doc.setFontSize(12); doc.setFont("helvetica", "bold"); doc.text("TOTAL DUE:", 130, currentY + 10);
+        doc.setFontSize(14); doc.text(`${o.balance.toLocaleString()}`, 160, currentY + 10);
+        doc.setTextColor(44, 62, 80); doc.setFontSize(11); doc.text("Scan & Pay with UPI:", 20, 140); doc.addImage(qrImageData, 'PNG', 20, 145, 40, 40);
+        doc.setFontSize(8); doc.setTextColor(120, 120, 120); doc.text("GPay, PhonePe, Paytm accepted.", 20, 190);
+        doc.setFontSize(9); doc.setFont("helvetica", "italic"); doc.text(`Thank you for choosing ${businessName}!`, 105, 280, { align: "center" });
+        doc.save(`Invoice_${o.name.replace(/\s+/g, '_')}.pdf`);
+      } catch (error) { console.error(error); alert("Error generating QR."); }
+    }
+
+    // --- CALENDAR ---
+    function initCalendar() { calendar = new FullCalendar.Calendar(document.getElementById('calendar'), { initialView: 'dayGridMonth' }); if (document.getElementById('calendar-section').style.display === 'block') calendar.render(); }
+    function updateCalendar() { if (!calendar) return; let ev = []; for (let id in allOrders) ev.push({ title: allOrders[id].name, start: allOrders[id].date }); calendar.removeAllEvents(); calendar.addEventSource(ev); }
+
+    // --- STAFF DELETE FUNCTION ---
+    function deleteStaff(id) {
+      if (confirm('డిలీట్ చేయాలా?')) {
+        database.ref('studios/' + currentUserUid + '/staff/' + id).remove().then(() => {
+          showToast('స్టాఫ్ రికార్డ్ డిలీట్ అయింది', 'error');
+        });
+      }
+    }
+
+    // --- STAFF & EQUIP & EXPENSES ---
+    function renderStaffList() {
+      const list = document.getElementById('staffList'); list.innerHTML = "";
+      for (let id in allStaff) {
+        list.innerHTML += `<div class="list-item"><span><b>${allStaff[id].name}</b> (₹${allStaff[id].sal})</span><span onclick="deleteStaff('${id}')" style="color:red; cursor:pointer; padding:5px;">✖</span></div>`;
+      }
+    }
+
+    function saveStaff() {
+      const name = document.getElementById('staffName').value, prog = document.getElementById('staffEventLink').value, sal = Number(document.getElementById('staffSalary').value), date = document.getElementById('staffDate').value;
+      if (name && sal && date) {
+        database.ref('studios/' + currentUserUid + '/staff/' + Date.now()).set({ name, prog, sal, date }).then(() => {
+          showToast("స్టాఫ్ పేమెంట్ సేవ్ అయింది! 👷‍♂️");
+          toggleForm('staffForm'); document.getElementById('staffName').value = ""; document.getElementById('staffSalary').value = ""; document.getElementById('staffDate').value = new Date().toISOString().split('T')[0];
+        });
+      } else alert("వివరాలన్నీ ఇవ్వండి!");
+    }
+
+    function renderEquipList() {
+      const list = document.getElementById('equipList'); list.innerHTML = "";
+      const allKits = [...(currentUserProfile.kit?.cameras || []), ...(currentUserProfile.kit?.lenses || []), ...(currentUserProfile.kit?.drones || [])];
+      allKits.forEach(name => {
+        const kit = allEquip[name] || { item: name, status: 'in-studio', rentTo: '-' };
+        let statusText = "స్టూడియోలో ఉంది"; let statusColor = "var(--success)"; let returnBtnHTML = "";
+        if (kit.status === "on-shoot") { statusText = `రెంట్: ${kit.rentTo}`; statusColor = "#f39c12"; returnBtnHTML = `<button onclick="returnKit('${kit.item}')" style="background: #e8f5e9; color: #27ae60; border: 1px solid #27ae60; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: bold;">✅ రిటర్న్</button>`; }
+        else if (kit.status === "repair") { statusText = "రిపేర్ లో ఉంది 🛠️"; statusColor = "var(--danger)"; }
+        list.innerHTML += `<div class="list-item" style="background: var(--card, white); border-left: 5px solid ${statusColor}; border-radius: 8px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; padding: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+                    <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-weight: 600; font-size: 15px; color: var(--dark);">${kit.item}</span><span style="font-size: 12px; color: #666;">${statusText}</span></div>
+                    <div>${returnBtnHTML}</div></div>`;
+      });
+    }
+
+    function saveEquip() {
+      const item = document.getElementById('kitItemSelect').value, rentTo = document.getElementById('rentTo').value || "None", amt = Number(document.getElementById('rentAmount').value) || 0, status = document.getElementById('itemStatus').value;
+      const date = new Date().toISOString().split('T')[0];
+
+      if (!item) return alert("దయచేసి కిట్ ఎంచుకోండి.");
+
+      database.ref('studios/' + currentUserUid + '/equip/' + item).set({ item, rentTo, status, date }).then(() => {
+        showToast("కిట్ స్టేటస్ అప్‌డేట్ అయింది! 📸");
+      });
+
+      if (status === 'on-shoot' && amt > 0) database.ref('studios/' + currentUserUid + '/kit_trans').push({ item, rentTo, amt, date });
+
+      document.getElementById('rentTo').value = ""; document.getElementById('rentAmount').value = "";
+    }
+
+    function returnKit(item) { if (confirm(`తిరిగి వచ్చిందా?`)) database.ref('studios/' + currentUserUid + '/equip/' + item).update({ status: 'in-studio', rentTo: '-', date: new Date().toISOString().split('T')[0] }).then(() => showToast("కిట్ రిటర్న్ అయింది! ✅")); }
+
+    function saveExpense() {
+      const desc = document.getElementById('expDesc').value, amt = Number(document.getElementById('expAmount').value);
+      if (desc && amt) {
+        database.ref('studios/' + currentUserUid + '/expenses/' + Date.now()).set({ desc, amt, date: new Date().toISOString().split('T')[0] }).then(() => {
+          showToast("ఖర్చు యాడ్ చేయబడింది!");
+          document.getElementById('expDesc').value = ""; document.getElementById('expAmount').value = "";
+        });
+      }
+    }
+
+    // --- CASHBOOK & REPORTS ---
+    function renderCashbook() {
+      const list = document.getElementById('cashbookList'); if (!list) return;
+      list.innerHTML = ""; let logs = []; let totalIncome = 0, totalExp = 0;
+      for (let id in allOrders) { let val = Number(allOrders[id].advance) || 0; logs.push({ title: "Adv: " + allOrders[id].name, amt: val, type: "IN", date: allOrders[id].date }); totalIncome += val; }
+      for (let id in allKitTransactions) { let val = Number(allKitTransactions[id].amt) || 0; logs.push({ title: "Kit: " + allKitTransactions[id].item, amt: val, type: "IN", date: allKitTransactions[id].date }); totalIncome += val; }
+      for (let id in allStaff) { let val = Number(allStaff[id].sal) || 0; logs.push({ title: "Staff: " + allStaff[id].name, amt: val, type: "OUT", date: allStaff[id].date }); totalExp += val; }
+      for (let id in allExpenses) { let val = Number(allExpenses[id].amt) || 0; logs.push({ title: allExpenses[id].desc, amt: val, type: "OUT", date: allExpenses[id].date }); totalExp += val; }
+
+      logs.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0)).forEach(log => {
+        list.innerHTML += `<div class="cash-item"><div class="cash-info"><span class="cash-title">${log.title}</span><span class="cash-date">${log.date}</span></div>
+                <div class="cash-amt ${log.type === 'IN' ? 'amt-plus' : 'amt-minus'}">${log.type === 'IN' ? '+' : '-'} ₹${log.amt.toLocaleString()}</div></div>`;
+      });
+      document.getElementById('totalRevenue').innerText = "₹ " + totalIncome.toLocaleString();
+      document.getElementById('totalExpensesDisplay').innerText = "₹ " + totalExp.toLocaleString();
+      document.getElementById('netProfit').innerText = "₹ " + (totalIncome - totalExp).toLocaleString();
+    }
+
+    function generateMonthlyReport() {
+      const month = document.getElementById('reportMonth').value, display = document.getElementById('reportDisplay');
+      if (!month || !display) return;
+      let mIncome = 0, mExpense = 0, mStaffPay = 0, eventStats = {};
+
+      Object.values(allOrders).forEach(o => { if (o.date && o.date.startsWith(month)) { mIncome += Number(o.advance); eventStats[o.type] = (eventStats[o.type] || 0) + Number(o.advance); } });
+      Object.values(allKitTransactions).forEach(k => { if (k.date && k.date.startsWith(month)) { mIncome += Number(k.amt); eventStats['Kit Rental'] = (eventStats['Kit Rental'] || 0) + Number(k.amt); } });
+      Object.values(allStaff).forEach(s => { if (s.date && s.date.startsWith(month)) mStaffPay += Number(s.sal); });
+      Object.values(allExpenses).forEach(e => { if (e.date && e.date.startsWith(month)) mExpense += Number(e.amt); });
+
+      let totalOut = mExpense + mStaffPay, net = mIncome - totalOut;
+      display.innerHTML = `<div style="display:flex; justify-content: space-around; margin-bottom: 15px; background:#f9f9f9; padding:10px; border-radius:10px;">
+                <div style="text-align:center;"><small>ఆదాయం</small><br><b style="color:var(--success)">₹${mIncome.toLocaleString()}</b></div>
+                <div style="text-align:center;"><small>ఖర్చులు</small><br><b style="color:var(--danger)">₹${totalOut.toLocaleString()}</b></div>
+                <div style="text-align:center;"><small>లాభం</small><br><b style="color:${net >= 0 ? 'var(--success)' : 'var(--danger)'}">₹${net.toLocaleString()}</b></div>
+            </div><div style="border-top: 1px solid #eee; padding-top: 5px;"><p style="font-size:11px; font-weight:bold;">వివరాలు:</p>
+            ${Object.keys(eventStats).map(type => `<div class="report-row"><span>${type}</span><span>₹${eventStats[type].toLocaleString()}</span></div>`).join('') || 'డేటా లేదు'}</div>`;
+    }
+
+    function showCustomerHistory() {
+      const s = document.getElementById('historySearch').value.toLowerCase(), d = document.getElementById('historyDisplay');
+      if (s.length < 2) return;
+      let html = "", paid = 0, bal = 0, found = false;
+      for (let id in allOrders) {
+        if (allOrders[id].name && allOrders[id].name.toLowerCase().includes(s)) {
+          found = true; paid += Number(allOrders[id].advance); bal += Number(allOrders[id].balance);
+          html += `<div class="history-card">📅 ${allOrders[id].date} - ${allOrders[id].type}<br>Paid: ₹${allOrders[id].advance} | Bal: ₹${allOrders[id].balance}</div>`;
+        }
+      }
+      d.innerHTML = found ? `<div style="padding:10px; border-bottom:1px solid #ddd;"><p>Paid: ₹${paid}</p><p>Bal: ₹${bal}</p></div>${html}` : "No data.";
+    }
+
+    function exportToExcel() {
+      if (Object.keys(allOrders).length === 0) return alert("డేటా లేదు!");
+      const dataForExcel = Object.values(allOrders).map(o => ({ "Date": o.date, "Customer": o.name, "Phone": o.phone, "Type": o.type, "Location": o.location || "N/A", "Services": o.services, "Cost": o.total, "Advance": o.advance, "Balance": o.balance }));
+      const worksheet = XLSX.utils.json_to_sheet(dataForExcel); const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Orders");
+      XLSX.writeFile(workbook, `AV_Studio_Report_${new Date().toISOString().split('T')[0]}.xlsx`);
+      showToast("Excel రిపోర్ట్ డౌన్‌లోడ్ అవుతోంది.. 📊");
+    }
+
+    // --- NOTIFICATIONS & BROADCAST ---
+    function checkNotifications() {
+      const today = new Date().toISOString().split('T')[0], todayShoots = [];
+      for (let id in allOrders) { if (allOrders[id].date === today) todayShoots.push(allOrders[id].name); }
+      if (todayShoots.length > 0) {
+        document.getElementById('notifBody').innerHTML = todayShoots.map(name => `<div class="shoot-card"><span>📸</span><span>${name}</span></div>`).join('');
+        document.getElementById('notifModal').style.display = 'flex';
+      }
+    }
+    function closeNotif() { document.getElementById('notifModal').style.display = 'none'; }
+
+    function prepareBroadcast() {
+      const msg = document.getElementById('promoMessage').value;
+      if (!msg) return alert("మెసేజ్ టైప్ చేయండి!");
+      const listDiv = document.getElementById('broadcastList'); listDiv.style.display = "block";
+      let uniqueCustomers = {};
+      for (let id in allOrders) { if (!uniqueCustomers[allOrders[id].phone]) uniqueCustomers[allOrders[id].phone] = allOrders[id].name; }
+      listDiv.innerHTML = `<p style="font-size: 13px; font-weight: bold; color: var(--dark);">మొత్తం: ${Object.keys(uniqueCustomers).length} మంది</p>`;
+      for (let phone in uniqueCustomers) {
+        const name = uniqueCustomers[phone];
+        const encodedMsg = encodeURIComponent(`హలో ${name} గారు,\n\n${msg}\n\nఇట్లు,\n*${currentUserProfile.studioName}* 📸`);
+        listDiv.innerHTML += `<div class="list-item" style="align-items: center; background: var(--card, white); border-radius: 8px; margin-bottom: 8px; border: 1px solid #eee;">
+                    <div style="line-height: 1.4;"><b style="color: var(--primary);">${name}</b> <br><small style="color: #777;">${phone}</small></div>
+                    <button class="action-btn wa-btn" style="padding: 8px 15px; width: auto; font-size: 13px;" onclick="window.open('https://wa.me/91${phone}?text=${encodedMsg}')">పంపు 🚀</button></div>`;
+      }
+    }
+
+    // ================= EDIT PROFILE FUNCTIONS =================
+    function openEditProfile() {
+      toggleForm('profileForm');
+      if (document.getElementById('profileForm').style.display === 'block') {
+        document.getElementById('editStudioName').value = currentUserProfile.studioName || '';
+        document.getElementById('editOwnerName').value = currentUserProfile.ownerName || '';
+        document.getElementById('editPhone').value = currentUserProfile.phone || '';
+        document.getElementById('editUpi').value = currentUserProfile.upi || '';
+        document.getElementById('editCameras').value = (currentUserProfile.kit?.cameras || []).join(', ');
+        document.getElementById('editLenses').value = (currentUserProfile.kit?.lenses || []).join(', ');
+        document.getElementById('editDrones').value = (currentUserProfile.kit?.drones || []).join(', ');
+      }
+    }
+
+    function updateProfile() {
+      const studioName = document.getElementById('editStudioName').value;
+      const ownerName = document.getElementById('editOwnerName').value;
+      const phone = document.getElementById('editPhone').value;
+      const upi = document.getElementById('editUpi').value;
+      const cameras = document.getElementById('editCameras').value.split(',').map(i => i.trim()).filter(i => i);
+      const lenses = document.getElementById('editLenses').value.split(',').map(i => i.trim()).filter(i => i);
+      const drones = document.getElementById('editDrones').value.split(',').map(i => i.trim()).filter(i => i);
+
+      if (!studioName || !phone) return alert("స్టూడియో పేరు మరియు మొబైల్ నంబర్ ఖచ్చితంగా ఇవ్వాలి!");
+
+      document.getElementById('loader').style.display = 'flex';
+      database.ref('studios/' + currentUserUid + '/profile').update({
+        studioName: studioName, ownerName: ownerName, phone: phone, upi: upi,
+        kit: { cameras: cameras, lenses: lenses, drones: drones }
+      }).then(() => {
+        document.getElementById('loader').style.display = 'none';
+        showToast("ప్రొఫైల్ విజయవంతంగా అప్‌డేట్ అయింది! ⚙️");
+        toggleForm('profileForm');
+        loadStudioData(currentUserUid);
+      }).catch(err => {
+        document.getElementById('loader').style.display = 'none';
+        alert("ఎర్రర్: " + err.message);
+      });
+    }
+  </script>
+</body>
+
+</html>
