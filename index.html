@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AV Studio Pro Manager</title>
+  <title>Studio-Manager</title>
   <link
     href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&family=Inter:wght@300;400;600&display=swap"
     rel="stylesheet">
@@ -812,7 +812,245 @@
       font-size: 12px;
       color: #777;
     }
+
+    /* --- Modern Community Forum Styles --- */
+    #community-forum .input-group {
+      background: var(--card, #ffffff);
+      border-radius: 15px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 70vh;
+      /* ఫోరమ్ ఎత్తు పెంచాను */
+    }
+
+    #community-forum h3 {
+      margin: 0;
+      padding: 15px 20px;
+      background: linear-gradient(to right, var(--primary), var(--secondary));
+      color: white;
+      text-align: left;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #chatMessages {
+      flex: 1;
+      overflow-y: auto;
+      background: #f8f9fa;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    /* డార్క్ మోడ్ సపోర్ట్ కోసం */
+    body.dark-mode #chatMessages {
+      background: #1a1a1a;
+    }
+
+    .chat-msg {
+      max-width: 75%;
+      padding: 12px 16px;
+      border-radius: 18px;
+      font-size: 14px;
+      line-height: 1.5;
+      position: relative;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      word-wrap: break-word;
+      animation: msgPopIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      display: flex;
+      flex-direction: column;
+    }
+
+    @keyframes msgPopIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.95);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .chat-mine {
+      align-self: flex-end;
+      background: linear-gradient(135deg, var(--primary), #6c5ce7);
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+
+    .chat-others {
+      align-self: flex-start;
+      background: white;
+      color: var(--dark);
+      border-bottom-left-radius: 4px;
+      border: 1px solid #eee;
+    }
+
+    body.dark-mode .chat-others {
+      background: #2a2a2a;
+      border-color: #333;
+      color: #e0e0e0;
+    }
+
+    .chat-sender {
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .chat-others .chat-sender {
+      color: var(--primary);
+    }
+
+    .chat-mine .chat-sender {
+      display: none;
+      /* నా మెసేజ్‌కి నా పేరు అవసరం లేదు */
+    }
+
+    /* ప్రొఫైల్ ఐకాన్ (అవతార్) */
+    .chat-avatar {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--secondary);
+      color: white;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+
+    .chat-text {
+      margin-bottom: 5px;
+    }
+
+    .chat-time {
+      font-size: 10px;
+      text-align: right;
+      opacity: 0.7;
+      margin-top: 2px;
+    }
+
+    .chat-input-area {
+      padding: 15px 20px;
+      background: white;
+      border-top: 1px solid #eee;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    body.dark-mode .chat-input-area {
+      background: var(--card);
+      border-color: #333;
+    }
+
+    .chat-input-area input {
+      flex: 1;
+      margin-bottom: 0;
+      border-radius: 25px;
+      padding: 12px 20px;
+      border: 1px solid #ddd;
+      background: #f4f6f9;
+      font-size: 14px;
+      transition: all 0.3s ease;
+    }
+
+    body.dark-mode .chat-input-area input {
+      background: #2a2a2a;
+      border-color: #444;
+      color: white;
+    }
+
+    .chat-input-area input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(78, 84, 200, 0.1);
+      background: white;
+    }
+
+    .chat-send-btn {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(78, 84, 200, 0.3);
+      transition: transform 0.2s;
+    }
+
+    .chat-send-btn:hover {
+      transform: scale(1.05);
+    }
+
+    /* --- Floating Chat Button --- */
+    .fab-chat {
+      position: fixed;
+      bottom: 90px;
+      /* కింద నావిగేషన్ బార్ పైన ఉండటానికి */
+      right: 20px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      box-shadow: 0 4px 15px rgba(78, 84, 200, 0.4);
+      cursor: pointer;
+      border: none;
+      z-index: 999;
+      transition: transform 0.3s ease;
+    }
+
+    .fab-chat:hover {
+      transform: scale(1.1);
+    }
+
+    #profileForm input,
+    #profileForm textarea {
+      border: 1px solid #e1e5ee;
+      background: #fdfdfd;
+      border-radius: 10px;
+      padding: 12px;
+      transition: all 0.3s ease;
+    }
+
+    #profileForm input:focus,
+    #profileForm textarea:focus {
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(78, 84, 200, 0.1);
+    }
+
+    #profileForm label {
+      color: #888;
+      font-size: 11px;
+      margin-top: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
   </style>
+
 </head>
 
 <body>
@@ -929,22 +1167,35 @@
 
           <label>Current Work Status</label>
           <select id="workStatus">
-            <option value="1">📸 Shooting Done</option>
-            <option value="2">✂️ Editing in Progress</option>
-            <option value="3">🎨 Color Grading & Album</option>
-            <option value="4">✅ Ready to Deliver</option>
+            <option value="1">📝 Booking Confirmed</option>
+            <option value="2">📸 Shooting Done</option>
+            <option value="3">📂 Data Backed Up</option>
+            <option value="4">🔍 Selection Pending</option>
+            <option value="5">✂️ Editing in Progress</option>
+            <option value="6">🎨 Color Grading & Design</option>
+            <option value="7">⏳ Client Review</option>
+            <option value="8">💿 Printing in Progress</option>
+            <option value="9">✅ Ready to Deliver</option>
+            <option value="10">🚚 Dispatched / Finished</option>
           </select>
 
           <label>Event Type</label>
           <select id="eventType">
-            <option>Temple</option>
-            <option>Birthday</option>
-            <option>Rice Ceremony</option>
-            <option>Engagement</option>
-            <option>Wedding</option>
-            <option>Maternity</option>
-            <option>Outdoor Shoot</option>
-            <option>Corporate Event</option>
+            <option value="wedding">💍 Wedding</option>
+            <option value="engagement">🤝 Engagement</option>
+            <option value="pre_wedding">👩‍❤️‍👨 Pre-Wedding / Post-Wedding</option>
+            <option value="birthday">🎂 Birthday</option>
+            <option value="maternity">🤰 Maternity Shoot</option>
+            <option value="house_warming">🏠 House Warming</option>
+            <option value="cradle_ceremony">🍼 Cradle Ceremony / Naming</option>
+            <option value="rice_ceremony">🥣 Rice Ceremony (Annaprasana)</option>
+            <option value="half_saree">👗 Half Saree / Dhothi</option>
+            <option value="temple">🛕 Temple Shoot</option>
+            <option value="outdoor">🌳 Outdoor Shoot</option>
+            <option value="puberty">✨ Puberty Function</option>
+            <option value="corporate">🏢 Corporate Event / Office Opening</option>
+            <option value="portfolio">📸 Fashion Portfolio</option>
+            <option value="other">🎸 Others</option>
           </select>
 
           <label>Required Services</label>
@@ -954,9 +1205,12 @@
             <label><input type="checkbox" class="deliverable" value="photos With Album"> photos With Album</label>
             <label><input type="checkbox" class="deliverable" value="Cinematic video"> Cinematic video</label>
             <label><input type="checkbox" class="deliverable" value="Cinematic photos"> Cinematic Photos </label>
-            <label><input type="checkbox" class="deliverable" value="Live with Video"> Live with Video </label>
+            <label><input type="checkbox" class="deliverable" value="Live And Video"> Live And Video </label>
             <label><input type="checkbox" class="deliverable" value="Drone"> Drone</label>
             <label><input type="checkbox" class="deliverable" value="Live"> Live Streaming</label>
+            <label><input type="checkbox" class="deliverable" value="Live With Camera"> Live With Camera</label>
+            <label><input type="checkbox" class="deliverable" value="LED Wall"> LED Wall</label>
+
           </div>
 
           <label>Total Package Cost (₹)</label><input type="number" id="totalPrice" placeholder="0.00">
@@ -984,21 +1238,51 @@
             Profile</button>
         </div>
 
-        <div id="profileForm" class="collapsible-form">
-          <h3 style="color: #e67e22; margin-top: 0;">⚙️ Edit Studio Profile</h3>
-          <label>Studio Name</label><input type="text" id="editStudioName">
-          <label>Proprietor Name</label><input type="text" id="editOwnerName">
-          <label>WhatsApp Number</label><input type="number" id="editPhone">
-          <label>UPI ID (For Bills)</label><input type="text" id="editUpi">
-          <hr style="border: 1px solid #eee;">
-          <h4 style="margin: 0 0 10px 0; color: #333;">Update Kit Details</h4>
-          <label>Cameras (కామాతో వేరుచేయండి)</label>
-          <textarea id="editCameras"></textarea>
-          <label>Lenses</label>
-          <textarea id="editLenses"></textarea>
-          <label>Drones & Extra Gear</label>
-          <textarea id="editDrones"></textarea>
-          <button class="btn-main" style="background: #e67e22;" onclick="updateProfile()">Update & Save Profile</button>
+        <div id="profileForm" class="collapsible-form" style="background: var(--light); border: none; padding: 0;">
+          <div
+            style="background: linear-gradient(135deg, var(--primary), var(--secondary)); padding: 30px 20px; border-radius: 20px 20px 0 0; text-align: center; color: white;">
+            <div
+              style="width: 70px; height: 70px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; font-size: 30px; border: 2px solid white;">
+              📸</div>
+            <h3 style="margin: 0; font-size: 20px;">Studio Settings</h3>
+            <p style="margin: 5px 0 0; font-size: 12px; opacity: 0.8;">మీ స్టూడియో వివరాలను ఇక్కడ అప్‌డేట్ చేయండి</p>
+          </div>
+
+          <div style="padding: 20px;">
+            <div
+              style="background: white; padding: 15px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); margin-bottom: 20px;">
+              <h4
+                style="margin: 0 0 15px; color: var(--primary); font-size: 14px; border-bottom: 1px solid #eee; padding-bottom: 5px;">
+                🏢 స్టూడియో వివరాలు</h4>
+              <label>Studio Name</label><input type="text" id="editStudioName" placeholder="స్టూడియో పేరు">
+              <label>Proprietor Name</label><input type="text" id="editOwnerName" placeholder="యజమాని పేరు">
+            </div>
+
+            <div
+              style="background: white; padding: 15px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); margin-bottom: 20px;">
+              <h4
+                style="margin: 0 0 15px; color: #e67e22; font-size: 14px; border-bottom: 1px solid #eee; padding-bottom: 5px;">
+                💳 కాంటాక్ట్ & పేమెంట్</h4>
+              <label>WhatsApp Number</label><input type="number" id="editPhone" placeholder="98765 XXXXX">
+              <label>UPI ID (For Bills)</label><input type="text" id="editUpi" placeholder="name@upi">
+            </div>
+
+            <div
+              style="background: white; padding: 15px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); margin-bottom: 20px;">
+              <h4
+                style="margin: 0 0 15px; color: var(--success); font-size: 14px; border-bottom: 1px solid #eee; padding-bottom: 5px;">
+                📸 కిట్ వివరాలు (Equipment)</h4>
+              <label>Cameras</label>
+              <textarea id="editCameras" placeholder="Sony A7M4, Canon R5..."></textarea>
+              <label>Lenses</label>
+              <textarea id="editLenses" placeholder="24-70mm GM, 85mm..."></textarea>
+              <label>Lights & Extra</label>
+              <textarea id="editDrones" placeholder="DJI Mavic 3, Godox Lights..."></textarea>
+            </div>
+
+            <button class="btn-main" style="background: linear-gradient(--success)" onclick="updateProfile()">Save
+              Changes 💾</button>
+          </div>
         </div>
 
         <div id="staffForm" class="collapsible-form">
@@ -1036,6 +1320,13 @@
           <div id="broadcastList"
             style="display: none; max-height: 300px; overflow-y: auto; margin-top: 15px; border-top: 1px solid #eee; padding-top: 10px;">
           </div>
+
+        </div>
+        <div class="input-group" style="background: #fff5f5; border: 1px solid #feb2b2;">
+          <h3 style="margin-top: 0; color: #c53030;">💰 బ్యాలెన్స్ రిమైండర్స్ (Smart Alerts)</h3>
+          <p style="font-size: 12px; color: #718096; margin-bottom: 15px;">ఫంక్షన్ అయిపోయి 3 రోజులు దాటినా బ్యాలెన్స్
+            ఉన్న కస్టమర్లు ఇక్కడ కనిపిస్తారు.</p>
+          <div id="reminderList">రిమైండర్స్ చెక్ చేస్తున్నాను...</div>
         </div>
       </div>
 
@@ -1114,7 +1405,30 @@
         <h3 style="font-size: 16px; margin-bottom: 10px;">Transaction History (Cashbook)</h3>
         <div id="cashbookList">లోడ్ అవుతోంది...</div>
       </div>
+      <div id="community-forum" class="section">
+        <div class="input-group" style="padding: 0;">
+          <h3>💬Studio Community Chat</h3>
+
+          <div id="chatMessages">
+          </div>
+
+          <div class="chat-input-area">
+            <input type="text" id="chatInput" placeholder="సందేశాన్ని టైప్ చేయండి..."
+              onkeypress="handleChatKeyPress(event)">
+            <button class="chat-send-btn" onclick="sendCommunityMessage()">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
     </div>
+
+    <button class="fab-chat" onclick="showSection('community-forum')">💬</button>
 
     <div class="bottom-nav">
       <button class="nav-item active" onclick="showSection('home', this)">🏠<br>Home</button>
@@ -1128,7 +1442,7 @@
   <div id="notifModal" class="modal-overlay" onclick="closeNotif()">
     <div class="modal-content" onclick="event.stopPropagation()">
       <div class="modal-header">
-        <h3>📅 నేటి షూటింగ్స్</h3>
+        <h3>📅 Today Programs</h3>
         <span class="close-btn" onclick="closeNotif()">&times;</span>
       </div>
       <div id="notifBody" class="modal-body"></div>
@@ -1143,8 +1457,8 @@
       const toast = document.getElementById("modernToast");
       toast.innerText = message;
       toast.style.backgroundColor = type === 'error' ? 'var(--danger)' : 'var(--success)';
-      toast.className = "modern-toast show";
-      setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 3000);
+      toast.classList.add("show");
+      setTimeout(() => { toast.classList.remove("show"); }, 3000);
     }
 
     // --- FIREBASE CONFIGURATION ---
@@ -1166,6 +1480,24 @@
     let currentUserUid = null;
     let currentUserProfile = {};
     let allOrders = {}, allStaff = {}, allExpenses = {}, allEquip = {}, allKitTransactions = {}, calendar;
+
+    // ఫైల్స్ ని అవసరమైనప్పుడు లోడ్ చేసే ఫంక్షన్
+    function loadScript(url, type = 'js') {
+      return new Promise((resolve, reject) => {
+        let element;
+        if (type === 'js') {
+          element = document.createElement('script');
+          element.src = url;
+        } else {
+          element = document.createElement('link');
+          element.rel = 'stylesheet';
+          element.href = url;
+        }
+        element.onload = () => resolve();
+        element.onerror = () => reject(new Error(`Failed to load: ${url}`));
+        document.head.appendChild(element);
+      });
+    }
 
     // --- AUTHENTICATION LOGIC ---
     function toggleAuth(type) {
@@ -1196,11 +1528,13 @@
       auth.createUserWithEmailAndPassword(email, pass).then(cred => {
         return database.ref('studios/' + cred.user.uid + '/profile').set({
           studioName: studio, ownerName: owner, phone: phone, upi: upi,
-          kit: { cameras: cams, lenses: lens, drones: drones }
+          kit: { cameras: cams, lenses: lens, drones: drones },
+          isApproved: false // <--- కొత్త అకౌంట్లకు అప్రూవల్ పెండింగ్ లో ఉంటుంది
         });
       }).then(() => {
         document.getElementById('loader').style.display = 'none';
-        showToast("రిజిస్ట్రేషన్ సక్సెస్! లాగిన్ అవ్వండి."); toggleAuth('login');
+        showToast("రిజిస్ట్రేషన్ సక్సెస్! అడ్మిన్ అప్రూవల్ కోసం వేచి ఉండండి."); // <--- మెసేజ్ మార్చాను
+        toggleAuth('login');
       }).catch(err => { document.getElementById('loader').style.display = 'none'; alert("Error: " + err.message); });
     }
 
@@ -1217,16 +1551,35 @@
 
     function logoutStudio() { auth.signOut(); showToast("లాగౌట్ అయ్యారు!", "error"); }
 
+
+
     // --- AUTH STATE OBSERVER ---
     auth.onAuthStateChanged(user => {
       const urlParams = new URLSearchParams(window.location.search);
       if (urlParams.get('track')) return;
 
       if (user) {
-        currentUserUid = user.uid;
-        document.getElementById('authWrapper').style.display = 'none';
-        document.getElementById('dashboardWrapper').style.display = 'block';
-        loadStudioData(user.uid);
+        document.getElementById('loader').style.display = 'flex'; // లోడర్ చూపిస్తాం
+
+        // అడ్మిన్ అప్రూవ్ చేశాడా లేదా అని చెక్ చేస్తున్నాం
+        database.ref('studios/' + user.uid + '/profile/isApproved').once('value').then(snap => {
+          if (snap.val() === true) {
+            // అప్రూవ్ అయితే యాప్ ఓపెన్ అవుతుంది
+            currentUserUid = user.uid;
+            document.getElementById('authWrapper').style.display = 'none';
+            document.getElementById('dashboardWrapper').style.display = 'block';
+            loadStudioData(user.uid);
+          } else {
+            // అప్రూవ్ అవ్వకపోతే ఎర్రర్ చూపించి లాగౌట్ చేస్తాం
+            document.getElementById('loader').style.display = 'none';
+            auth.signOut();
+            alert("మీ అకౌంట్ ఇంకా అప్రూవ్ కాలేదు ⏳\n\nదయచేసి అడ్మిన్ ని సంప్రదించండి.");
+          }
+        }).catch(err => {
+          document.getElementById('loader').style.display = 'none';
+          auth.signOut();
+        });
+
       } else {
         currentUserUid = null;
         document.getElementById('authWrapper').style.display = 'flex';
@@ -1234,6 +1587,8 @@
         document.getElementById('loader').style.display = 'none';
       }
     });
+
+
 
     // --- LOAD USER SPECIFIC DATA ---
     function loadStudioData(uid) {
@@ -1246,6 +1601,7 @@
           kitSelect.innerHTML = '<option value="">-- ఎంచుకోండి --</option>';
           const allKits = [...(currentUserProfile.kit?.cameras || []), ...(currentUserProfile.kit?.lenses || []), ...(currentUserProfile.kit?.drones || [])];
           allKits.forEach(k => kitSelect.innerHTML += `<option value="${k}">${k}</option>`);
+          listenToCommunityForum(); // <-- ఈ లైన్ యాడ్ చేయండి
         }
       });
 
@@ -1259,6 +1615,7 @@
     }
 
     // --- DATA LISTENERS ---
+
     let updateTimer;
     function triggerUIUpdates() {
       clearTimeout(updateTimer);
@@ -1277,12 +1634,83 @@
           setTimeout(checkNotifications, 2000);
           window.initialCheckDone = true;
         }
+        checkPaymentReminders();
       });
 
       userRef.child('staff').on('value', snap => { allStaff = snap.val() || {}; renderStaffList(); renderCashbook(); });
       userRef.child('equip').on('value', snap => { allEquip = snap.val() || {}; renderEquipList(); });
       userRef.child('kit_trans').on('value', snap => { allKitTransactions = snap.val() || {}; triggerUIUpdates(); });
       userRef.child('expenses').on('value', snap => { allExpenses = snap.val() || {}; triggerUIUpdates(); });
+    }
+    // --- COMMUNITY FORUM LOGIC ---
+    let isChatListenerAdded = false;
+
+    function sendCommunityMessage() {
+      const input = document.getElementById('chatInput');
+      const msg = input.value.trim();
+      if (!msg) return;
+
+      const chatRef = database.ref('global_board');
+      chatRef.push({
+        uid: currentUserUid,
+        studioName: currentUserProfile.studioName || 'AV Studio',
+        text: msg,
+        timestamp: firebase.database.ServerValue.TIMESTAMP
+      }).then(() => {
+        input.value = ''; // మెసేజ్ వెళ్ళాక ఇన్‌పుట్ బాక్స్ క్లియర్ అవుతుంది
+      }).catch(err => {
+        alert("మెసేజ్ పంపడంలో ఎర్రర్: " + err.message);
+      });
+    }
+
+    function listenToCommunityForum() {
+      if (isChatListenerAdded) return;
+      isChatListenerAdded = true;
+
+      const chatRef = database.ref('global_board');
+      const chatContainer = document.getElementById('chatMessages');
+      chatContainer.innerHTML = '';
+
+      chatRef.on('child_added', snap => {
+        const data = snap.val();
+        const isMine = data.uid === currentUserUid;
+
+        let timeStr = "";
+        if (data.timestamp) {
+          timeStr = new Date(data.timestamp).toLocaleTimeString('te-IN', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        // స్టూడియో పేరులోని మొదటి అక్షరాన్ని అవతార్ (ఐకాన్) కోసం తీసుకుందాం
+        const initial = data.studioName ? data.studioName.charAt(0).toUpperCase() : 'S';
+
+        const msgDiv = document.createElement('div');
+        msgDiv.className = `chat-msg ${isMine ? 'chat-mine' : 'chat-others'}`;
+
+        // నా మెసేజ్ కాకపోతేనే ప్రొఫైల్ ఐకాన్ మరియు పేరు చూపిస్తాం
+        let senderInfo = '';
+        if (!isMine) {
+          senderInfo = `<div class="chat-sender">
+                          <span class="chat-avatar">${initial}</span>
+                          ${data.studioName}
+                        </div>`;
+        }
+
+        msgDiv.innerHTML = `
+          ${senderInfo}
+          <div class="chat-text">${data.text}</div>
+          <div class="chat-time">${timeStr}</div>
+        `;
+
+        chatContainer.appendChild(msgDiv);
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+      });
+    }
+
+    // ఎంటర్ (Enter) కీ నొక్కినప్పుడు కూడా మెసేజ్ వెళ్ళేలా ఒక చిన్న ఫంక్షన్
+    function handleChatKeyPress(event) {
+      if (event.key === 'Enter') {
+        sendCommunityMessage();
+      }
     }
 
 
@@ -1483,7 +1911,7 @@
     async function downloadPDF(id) {
       showToast("PDF రెడీ అవుతోంది...");
       const o = allOrders[id]; const { jsPDF } = window.jspdf; const doc = new jsPDF();
-      const upiID = currentUserProfile.upi || "default@upi";
+      const upiID = currentUserProfile.upi || "enter@upi";
       const businessName = currentUserProfile.studioName || "AV STUDIO";
       const cleanAmount = o.balance.toString().replace(/[^0-9.]/g, '');
       const upiString = `upi://pay?pa=${upiID}&pn=${encodeURIComponent(businessName)}&am=${cleanAmount}&cu=INR`;
@@ -1708,6 +2136,52 @@
         document.getElementById('loader').style.display = 'none';
         alert("ఎర్రర్: " + err.message);
       });
+    }
+    function checkPaymentReminders() {
+      const listDiv = document.getElementById('reminderList');
+      if (!listDiv) return;
+
+      listDiv.innerHTML = "";
+      let found = false;
+      const today = new Date();
+
+      for (let id in allOrders) {
+        const o = allOrders[id];
+        const eventDate = new Date(o.date);
+
+        // రోజుల్లో తేడాని లెక్కకడదాం
+        const diffTime = today - eventDate;
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+        // కండిషన్: బ్యాలెన్స్ ఉండాలి మరియు ఫంక్షన్ అయిపోయి 3 రోజులు దాటాలి
+        if (o.balance > 0 && diffDays >= 3) {
+          found = true;
+          listDiv.innerHTML += `
+                <div class="list-item" style="background: white; border-radius: 10px; margin-bottom: 10px; border-left: 5px solid #e53e3e;">
+                    <div style="line-height: 1.4;">
+                        <b style="color: #2d3748;">${o.name}</b> <br>
+                        <small style="color: #e53e3e; font-weight: bold;">బ్యాలెన్స్: ₹${o.balance}</small> | 
+                        <small style="color: #718096;">అయిపోయి ${diffDays} రోజులైంది</small>
+                    </div>
+                    <button class="action-btn wa-btn" style="width: auto; padding: 8px 12px;" 
+                        onclick="sendSmartReminder('${o.name}', '${o.phone}', '${o.balance}')">
+                        Remind 🚀
+                    </button>
+                </div>
+            `;
+        }
+      }
+
+      if (!found) {
+        listDiv.innerHTML = "<p style='font-size: 13px; color: #48bb78; font-weight: bold;'>✅ అందరూ పేమెంట్స్ చేసేశారు! హ్యాపీ!</p>";
+      }
+    }
+
+    // వాట్సాప్ మెసేజ్ పంపే ఫంక్షన్
+    function sendSmartReminder(name, phone, balance) {
+      const msg = `నమస్కారం ${name} గారు,\n\nమీ ${currentUserProfile.studioName}  మీ బ్యాలెన్స్ అమౌంట్ *₹${balance}* పెండింగ్‌లో ఉంది. దయచేసి వీలైనంత త్వరగా పంపగలరు.\n\nUPI ID: *${currentUserProfile.upi}*\n\nధన్యవాదాలు! 🙏`;
+      const waUrl = `https://wa.me/91${phone}?text=${encodeURIComponent(msg)}`;
+      window.open(waUrl);
     }
   </script>
 </body>
